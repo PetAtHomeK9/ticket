@@ -1,0 +1,38 @@
+{% extends "bookings/base.html" %}
+{% block title %}Passenger details | Skyward{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading">
+  <p class="eyebrow">ITINERARY REVIEW</p>
+  <h1>Passenger details</h1>
+  <p>Review the flight and enter passenger details.</p>
+</section>
+
+<div class="checkout-layout">
+  <section class="form-card">
+    <h2>Lead passenger</h2>
+    <form method="post" class="traveler-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="button button-primary full-button" type="submit">Save itinerary</button>
+    </form>
+  </section>
+  <aside class="summary-card">
+    <p class="eyebrow">ITINERARY SUMMARY</p>
+    <h2>{{ search.origin_city }} <span class="route-arrow">&#8594;</span> {{ search.destination_city }}</h2>
+    <p class="muted">{{ origin_country }} to {{ destination_country }}</p>
+    <div class="summary-row"><span>Airline</span><strong>{{ offer.airline }}</strong></div>
+    <div class="summary-row"><span>Flight</span><strong>{{ offer.code }}</strong></div>
+    <div class="summary-row"><span>Departure</span><strong>{{ search.departure_date }}</strong></div>
+    {% if search.return_date %}<div class="summary-row"><span>Return</span><strong>{{ search.return_date }}</strong></div>{% endif %}
+    <div class="summary-row"><span>Passengers</span><strong>{{ search.adults }}</strong></div>
+    <div class="summary-row"><span>Cabin</span><strong>{{ search.cabin|title }}</strong></div>
+    <div class="summary-total"><span>Total</span><strong>${{ total }}</strong></div>
+  </aside>
+</div>
+{% endblock %}

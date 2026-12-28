@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore flight options and manage your itinerary with Skyward.">
+  <title>{% block title %}Skyward | Flight booking{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}" aria-label="Skyward home">
+      <span class="brand-mark">&#9992;</span>
+      <span>SKYWARD<small>FLIGHT BOOKING</small></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="{% url 'home' %}">Book a flight</a>
+      <a href="{% url 'track_booking' %}">Find your itinerary</a>
+    </nav>
+    <div class="header-actions">
+      <button class="header-button menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span aria-hidden="true">&#9776;</span><span class="visually-hidden">Menu</span>
+      </button>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <a href="{% url 'track_booking' %}">Find an itinerary</a>
+  </footer>
+  <script src="{% static 'js/site.js' %}" defer></script>
+</body>
+</html>

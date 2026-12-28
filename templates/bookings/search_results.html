@@ -1,0 +1,32 @@
+{% extends "bookings/base.html" %}
+{% block title %}Flight options | Skyward{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">FLIGHT OPTIONS</p>
+  <h1>{{ search.origin_city }}, {{ search.origin_country }} <span class="route-arrow">&#8594;</span> {{ search.destination_city }}, {{ search.destination_country }}</h1>
+  <p>{{ search.departure_date|date:"D, M j, Y" }}{% if search.return_date %} - {{ search.return_date|date:"D, M j, Y" }}{% endif %} <span class="muted-dot">/</span> {{ search.adults }} passenger{{ search.adults|pluralize }} <span class="muted-dot">/</span> {{ search.cabin|title }}</p>
+</section>
+
+<section class="results-list" aria-label="Flight options">
+  {% for offer in offers %}
+  <article class="flight-card">
+    <div class="airline-block">
+      <div class="airline-icon">&#9992;</div>
+      <div><strong>{{ offer.airline }}</strong></div>
+    </div>
+    <div class="flight-route">
+      <div><strong>{{ offer.departure_time }}</strong><small>{{ offer.origin_city }}</small></div>
+      <div class="route-line"><span>{{ offer.duration }}</span><i></i><small>{{ offer.stops }}</small></div>
+      <div><strong>{{ offer.arrival_time }}</strong><small>{{ offer.destination_city }}</small></div>
+    </div>
+    <div class="fare-block">
+      <div><span class="muted">Fare</span><strong>${{ offer.fare }}</strong><small>per passenger</small></div>
+      <form method="get" action="{% url 'book_flight' offer.code %}">
+        <button class="button button-primary" type="submit">View itinerary</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+<p class="back-link"><a href="{% url 'home' %}">&#8592; Change search</a></p>
+{% endblock %}

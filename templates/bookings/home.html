@@ -1,0 +1,102 @@
+{% extends "bookings/base.html" %}
+{% block title %}Find a flight | Skyward{% endblock %}
+{% block content %}
+<section class="hero" aria-label="Skyward highlights">
+  <div class="hero-track" id="hero-track" aria-live="polite">
+    <article class="hero-slide is-active">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR JOURNEY STARTS HERE</p>
+        <h1>Discover <span>somewhere new.</span></h1>
+        <p class="hero-lede">Search routes and explore flight options from one place.</p>
+        <a class="hero-link" href="#search-title">Search flights <span aria-hidden="true">&#8594;</span></a>
+      </div>
+    </article>
+    <article class="hero-slide" hidden>
+      <div class="hero-copy">
+        <p class="eyebrow">EXPLORE YOUR OPTIONS</p>
+        <h1>Compare <span>flight options.</span></h1>
+        <p class="hero-lede">Review travel times, stop counts and indicative fares.</p>
+        <a class="hero-link" href="#search-title">Start a search <span aria-hidden="true">&#8594;</span></a>
+      </div>
+    </article>
+    <article class="hero-slide" hidden>
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR TRIP, AT A GLANCE</p>
+        <h1>Keep your journey <span>details together.</span></h1>
+        <p class="hero-lede">View a saved itinerary using its booking reference.</p>
+        <a class="hero-link" href="{% url 'track_booking' %}">Find your itinerary <span aria-hidden="true">&#8594;</span></a>
+      </div>
+    </article>
+  </div>
+  <div class="hero-controls">
+    <button class="hero-arrow" type="button" data-hero-direction="-1" aria-label="Previous highlight">&#8592;</button>
+    <div class="hero-dots" aria-label="Choose a highlight">
+      <button type="button" data-hero-slide="0" aria-label="Show highlight 1" aria-pressed="true"></button>
+      <button type="button" data-hero-slide="1" aria-label="Show highlight 2" aria-pressed="false"></button>
+      <button type="button" data-hero-slide="2" aria-label="Show highlight 3" aria-pressed="false"></button>
+    </div>
+    <button class="hero-arrow" type="button" data-hero-direction="1" aria-label="Next highlight">&#8594;</button>
+  </div>
+  <div class="plane-art" aria-hidden="true">&#9992;</div>
+</section>
+
+<section class="search-panel" aria-labelledby="search-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">FLIGHT BOOKING</p>
+      <h2 id="search-title">Where would you like to go?</h2>
+    </div>
+  </div>
+  <form method="get" action="{% url 'search_flights' %}" class="flight-form">
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="trip-options">
+      {% for radio in form.trip_type %}
+        <label class="radio-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="{{ form.origin_city.id_for_label }}">From - city or state</label>
+        {{ form.origin_city }}
+        {{ form.origin_city.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.origin_country.id_for_label }}">Origin country</label>
+        {{ form.origin_country }}
+        {{ form.origin_country.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.destination_city.id_for_label }}">To - city or state</label>
+        {{ form.destination_city }}
+        {{ form.destination_city.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.destination_country.id_for_label }}">Destination country</label>
+        {{ form.destination_country }}
+        {{ form.destination_country.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.departure_date.id_for_label }}">Departure</label>
+        {{ form.departure_date }}
+        {{ form.departure_date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.return_date.id_for_label }}">Return</label>
+        {{ form.return_date }}
+        {{ form.return_date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.adults.id_for_label }}">Passengers</label>
+        {{ form.adults }}
+        {{ form.adults.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.cabin.id_for_label }}">Cabin class</label>
+        {{ form.cabin }}
+        {{ form.cabin.errors }}
+      </div>
+    </div>
+    <button class="button button-primary search-button" type="submit">Search flights <span aria-hidden="true">&#8594;</span></button>
+  </form>
+</section>
+{% endblock %}

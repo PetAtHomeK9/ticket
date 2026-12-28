@@ -1,0 +1,41 @@
+{% extends "bookings/base.html" %}
+{% block title %}Find your itinerary | Skyward{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading">
+  <p class="eyebrow">ITINERARY LOOKUP</p>
+  <h1>Find your itinerary.</h1>
+  <p>Enter the reference shown on your itinerary.</p>
+</section>
+<section class="tracking-panel">
+  <form method="get" class="tracking-form">
+    <div class="field">
+      <label for="{{ form.reference.id_for_label }}">Booking reference</label>
+      {{ form.reference }}
+      {{ form.reference.errors }}
+    </div>
+    <button class="button button-primary" type="submit">Track</button>
+  </form>
+  {% if searched %}
+    {% if booking %}
+      <div class="tracking-result">
+        <div class="notice notice-warning"><strong>Skyward record found.</strong></div>
+        <div class="tracking-title"><span class="status-dot"></span><div><strong>Site record saved</strong><small>{{ booking.created_at|date:"M j, Y H:i" }} UTC</small></div></div>
+        <div class="tracking-grid">
+          <div><small>BOOKING REFERENCE</small><strong>{{ booking.public_reference }}</strong></div>
+          <div><small>PASSENGER</small><strong>{{ booking.passenger_name }}</strong></div>
+          <div><small>ROUTE</small><strong>{{ booking.origin_city }} ({{ booking.origin_country }}) to {{ booking.destination_city }} ({{ booking.destination_country }})</strong></div>
+          <div><small>DEPARTURE</small><strong>{{ booking.departure_date|date:"M j, Y" }} at {{ booking.departure_time }}</strong></div>
+          <div><small>ARRIVAL</small><strong>{{ booking.arrival_time }}</strong></div>
+          {% if booking.return_date %}<div><small>RETURN DATE</small><strong>{{ booking.return_date|date:"M j, Y" }}</strong></div>{% endif %}
+          <div><small>CARRIER / FLIGHT</small><strong>{{ booking.airline }} / {{ booking.flight_code }}</strong></div>
+          <div><small>PASSENGERS / CABIN</small><strong>{{ booking.adults }} / {{ booking.cabin|title }}</strong></div>
+          <div><small>TOTAL</small><strong>${{ booking.fare_usd }}</strong></div>
+        </div>
+        <a class="button button-primary tracking-ticket-link" href="{% url 'confirmation' booking.public_reference %}">View printable itinerary</a>
+      </div>
+    {% else %}
+      <p class="notice notice-warning">No itinerary was found for that reference. Check the number and try again.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

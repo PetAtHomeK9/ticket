@@ -1,0 +1,31 @@
+{% extends "bookings/base.html" %}
+{% block title %}Itinerary saved | Skyward{% endblock %}
+{% block content %}
+<section class="confirmation-wrap">
+  <div class="success-mark" aria-hidden="true">&#10003;</div>
+  <p class="eyebrow">ITINERARY SAVED</p>
+  <h1>Your itinerary summary is ready.</h1>
+  <article class="ticket">
+    <div class="ticket-head"><span>SKYWARD <small>ITINERARY</small></span><span class="ticket-code">{{ booking.flight_code }}</span></div>
+    <div class="ticket-route">
+      <div><small>FROM</small><strong>{{ booking.origin_city }}</strong><span>{{ booking.origin_country }}</span><span>{{ booking.departure_date|date:"M j, Y" }} at {{ booking.departure_time }}</span></div>
+      <span class="ticket-plane">&#9992;</span>
+      <div><small>TO</small><strong>{{ booking.destination_city }}</strong><span>{{ booking.destination_country }}</span><span>{{ booking.arrival_time }}</span></div>
+    </div>
+    <div class="ticket-details">
+      <div><small>PASSENGER</small><strong>{{ booking.passenger_name }}</strong></div>
+      <div><small>PASSENGERS</small><strong>{{ booking.adults }}</strong></div>
+      <div><small>CARRIER</small><strong>{{ booking.airline }}</strong></div>
+      <div><small>CABIN</small><strong>{{ booking.cabin|title }}</strong></div>
+      <div><small>SITE RECORD</small><strong>Saved</strong></div>
+      {% if booking.return_date %}<div><small>RETURN DATE</small><strong>{{ booking.return_date|date:"M j, Y" }}</strong></div>{% endif %}
+      <div><small>TOTAL</small><strong>${{ booking.fare_usd }}</strong></div>
+    </div>
+    <div class="ticket-ref"><span>BOOKING REFERENCE</span><strong>{{ booking.public_reference }}</strong></div>
+  </article>
+  <div class="ticket-actions print-actions">
+    <button class="button button-primary" type="button" data-print-ticket>Print / Save as PDF</button>
+    <a class="button button-secondary" href="{% url 'track_booking' %}?reference={{ booking.public_reference }}">View itinerary status</a>
+  </div>
+</section>
+{% endblock %}
