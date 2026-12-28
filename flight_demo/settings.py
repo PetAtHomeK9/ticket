@@ -8,14 +8,18 @@ SECRET_KEY = os.environ.get(
     "django-insecure-demo-key-replace-before-deployment",
 )
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
-ALLOWED_HOSTS = [
+ALLOWED_HOSTS = {
     host.strip()
     for host in os.environ.get(
         "DJANGO_ALLOWED_HOSTS",
-        "127.0.0.1,localhost,.onrender.com",
+        "127.0.0.1,localhost",
     ).split(",")
     if host.strip()
-]
+}
+ALLOWED_HOSTS.update({"127.0.0.1", "localhost", ".onrender.com"})
+if render_hostname := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.add(render_hostname)
+ALLOWED_HOSTS = list(ALLOWED_HOSTS)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
