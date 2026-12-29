@@ -1,12 +1,27 @@
 from datetime import date, timedelta
 
 from django.test import TestCase
+from django.test import override_settings
 from django.urls import reverse
 
+from .forms import CABIN_CHOICES, COUNTRIES
 from .models import Booking
 
 
+@override_settings(
+    STORAGES={
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        }
+    }
+)
 class FlightFlowTests(TestCase):
+    def test_country_and_cabin_choices_cover_requested_options(self):
+        self.assertGreaterEqual(len(COUNTRIES), 190)
+        self.assertIn(("CA", "Canada"), COUNTRIES)
+        self.assertIn(("US", "United States (America)"), COUNTRIES)
+        self.assertIn(("first", "First class"), CABIN_CHOICES)
+
     def valid_search(self):
         return {
             "trip_type": "round",
