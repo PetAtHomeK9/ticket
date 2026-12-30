@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
 
-from .forms import CABIN_CHOICES, COUNTRIES
+from .forms import CABIN_CHOICES, COUNTRIES, FlightSearchForm
 from .models import Booking
 
 
@@ -21,6 +21,33 @@ class FlightFlowTests(TestCase):
         self.assertIn(("CA", "Canada"), COUNTRIES)
         self.assertIn(("US", "United States (America)"), COUNTRIES)
         self.assertIn(("first", "First class"), CABIN_CHOICES)
+        self.assertIn(("multicity", "Multi-city"), FlightSearchForm.TRIP_CHOICES)
+
+    def test_multi_city_search_saves_additional_segments(self):
+        data = self.valid_search()
+        data["trip_type"] = "multicity"
+        data["return_date"] = ""
+        data["segment_2_origin"] = "Ottawa"
+        data["segment_2_destination"] = "Toronto"
+        data["segment_2_date"] = (date.today() + timedelta(days=40)).isoformat()
+
+        response = self.client.get(reverse("search_flights"), data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Multi-city itinerary")
+        self.assertContains(response, "Ottawa")
+        self.assertContains(response, "Toronto")
+        self.assertEqual(
+            self.client.session["flight_search"]["extra_segments"][0]["origin"],
+            "Ottawa",
+        )
+
+    def test_airport_search_returns_worldwide_airport_details(self):
+        response = self.client.get(reverse("airport_search"), {"q": "London Heathrow"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "London Heathrow Airport")
+        self.assertContains(response, "LHR")
 
     def valid_search(self):
         return {

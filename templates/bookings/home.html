@@ -43,38 +43,83 @@
 <section class="search-panel" aria-labelledby="search-title">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">FLIGHT BOOKING</p>
-      <h2 id="search-title">Where would you like to go?</h2>
+      <p class="eyebrow"><span aria-hidden="true">&#9992;</span> FLIGHT BOOKING</p>
+      <h2 id="search-title">Book a flight</h2>
     </div>
   </div>
   <form method="get" action="{% url 'search_flights' %}" class="flight-form">
     {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {{ form.origin_country.as_hidden }}
+    {{ form.destination_country.as_hidden }}
+    {{ form.origin_airport_code.as_hidden }}
+    {{ form.origin_airport_name.as_hidden }}
+    {{ form.destination_airport_code.as_hidden }}
+    {{ form.destination_airport_name.as_hidden }}
     <div class="trip-options">
       {% for radio in form.trip_type %}
         <label class="radio-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
       {% endfor %}
     </div>
-    <div class="field-grid">
-      <div class="field">
-        <label for="{{ form.origin_city.id_for_label }}">From - city or state</label>
+    <div class="route-fields">
+      <div class="airport-field airport-field-from">
+        <label for="{{ form.origin_city.id_for_label }}">From</label>
         {{ form.origin_city }}
+        <div class="airport-suggestions" data-airport-suggestions="origin" role="listbox" hidden></div>
         {{ form.origin_city.errors }}
       </div>
-      <div class="field">
-        <label for="{{ form.origin_country.id_for_label }}">Origin country</label>
-        {{ form.origin_country }}
-        {{ form.origin_country.errors }}
-      </div>
-      <div class="field">
-        <label for="{{ form.destination_city.id_for_label }}">To - city or state</label>
+      <button class="swap-route" id="swap-route" type="button" aria-label="Swap origin and destination">
+        <span aria-hidden="true">&#8645;</span>
+      </button>
+      <div class="airport-field airport-field-to">
+        <label for="{{ form.destination_city.id_for_label }}">To</label>
         {{ form.destination_city }}
+        <div class="airport-suggestions" data-airport-suggestions="destination" role="listbox" hidden></div>
         {{ form.destination_city.errors }}
       </div>
-      <div class="field">
-        <label for="{{ form.destination_country.id_for_label }}">Destination country</label>
-        {{ form.destination_country }}
-        {{ form.destination_country.errors }}
+    </div>
+    <div class="multi-city-segments" id="multi-city-segments" hidden>
+      <div class="multi-city-heading">
+        <strong>Additional flights</strong>
+        <span>Add up to two more cities</span>
       </div>
+      <div class="multi-city-row">
+        <div class="airport-field">
+          <label for="segment-2-origin">From</label>
+          <input id="segment-2-origin" name="segment_2_origin" type="text" placeholder="Airport or city" autocomplete="off">
+          <input name="segment_2_origin_code" type="hidden">
+          <div class="airport-suggestions" data-extra-airport-suggestions="segment-2-origin" role="listbox" hidden></div>
+        </div>
+        <div class="airport-field">
+          <label for="segment-2-destination">To</label>
+          <input id="segment-2-destination" name="segment_2_destination" type="text" placeholder="Airport or city" autocomplete="off">
+          <input name="segment_2_destination_code" type="hidden">
+          <div class="airport-suggestions" data-extra-airport-suggestions="segment-2-destination" role="listbox" hidden></div>
+        </div>
+        <div class="field">
+          <label for="segment-2-date">Date</label>
+          <input id="segment-2-date" name="segment_2_date" type="date">
+        </div>
+      </div>
+      <div class="multi-city-row">
+        <div class="airport-field">
+          <label for="segment-3-origin">From</label>
+          <input id="segment-3-origin" name="segment_3_origin" type="text" placeholder="Airport or city" autocomplete="off">
+          <input name="segment_3_origin_code" type="hidden">
+          <div class="airport-suggestions" data-extra-airport-suggestions="segment-3-origin" role="listbox" hidden></div>
+        </div>
+        <div class="airport-field">
+          <label for="segment-3-destination">To</label>
+          <input id="segment-3-destination" name="segment_3_destination" type="text" placeholder="Airport or city" autocomplete="off">
+          <input name="segment_3_destination_code" type="hidden">
+          <div class="airport-suggestions" data-extra-airport-suggestions="segment-3-destination" role="listbox" hidden></div>
+        </div>
+        <div class="field">
+          <label for="segment-3-date">Date</label>
+          <input id="segment-3-date" name="segment_3_date" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="date-fields">
       <div class="field">
         <label for="{{ form.departure_date.id_for_label }}">Departure</label>
         {{ form.departure_date }}
@@ -85,18 +130,20 @@
         {{ form.return_date }}
         {{ form.return_date.errors }}
       </div>
+    </div>
+    <div class="passenger-fields">
       <div class="field">
         <label for="{{ form.adults.id_for_label }}">Passengers</label>
         {{ form.adults }}
         {{ form.adults.errors }}
       </div>
       <div class="field">
-        <label for="{{ form.cabin.id_for_label }}">Cabin class</label>
+        <label for="{{ form.cabin.id_for_label }}">Class</label>
         {{ form.cabin }}
         {{ form.cabin.errors }}
       </div>
     </div>
-    <button class="button button-primary search-button" type="submit">Search flights <span aria-hidden="true">&#8594;</span></button>
+    <button class="button button-primary search-button" type="submit">Search flights</button>
   </form>
 </section>
 {% endblock %}

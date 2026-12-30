@@ -23,7 +23,7 @@
         <div class="tracking-grid">
           <div><small>BOOKING REFERENCE</small><strong>{{ booking.public_reference }}</strong></div>
           <div><small>PASSENGER</small><strong>{{ booking.passenger_name }}</strong></div>
-          <div><small>ROUTE</small><strong>{{ booking.origin_city }} ({{ booking.origin_country }}) to {{ booking.destination_city }} ({{ booking.destination_country }})</strong></div>
+          <div><small>ROUTE</small><strong>{% if booking.origin_airport_name %}{{ booking.origin_airport_name }} ({{ booking.origin_airport_code }}){% else %}{{ booking.origin_city }}{% endif %}, {{ booking.origin_country }} to {% if booking.destination_airport_name %}{{ booking.destination_airport_name }} ({{ booking.destination_airport_code }}){% else %}{{ booking.destination_city }}{% endif %}, {{ booking.destination_country }}</strong></div>
           <div><small>DEPARTURE</small><strong>{{ booking.departure_date|date:"M j, Y" }} at {{ booking.departure_time }}</strong></div>
           <div><small>ARRIVAL</small><strong>{{ booking.arrival_time }}</strong></div>
           {% if booking.return_date %}<div><small>RETURN DATE</small><strong>{{ booking.return_date|date:"M j, Y" }}</strong></div>{% endif %}
@@ -31,6 +31,14 @@
           <div><small>PASSENGERS / CABIN</small><strong>{{ booking.adults }} / {{ booking.cabin|title }}</strong></div>
           <div><small>TOTAL</small><strong>${{ booking.fare_usd }}</strong></div>
         </div>
+        {% if booking.extra_segments %}
+        <div class="tracking-extra-segments">
+          <small>ADDITIONAL FLIGHTS</small>
+          {% for segment in booking.extra_segments %}
+          <p><strong>{{ segment.origin }}{% if segment.origin_code %} ({{ segment.origin_code }}){% endif %} → {{ segment.destination }}{% if segment.destination_code %} ({{ segment.destination_code }}){% endif %}</strong>{% if segment.date %} · {{ segment.date }}{% endif %}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
         <a class="button button-primary tracking-ticket-link" href="{% url 'confirmation' booking.public_reference %}">View printable itinerary</a>
       </div>
     {% else %}

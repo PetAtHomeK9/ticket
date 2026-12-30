@@ -5,6 +5,13 @@
   <p class="eyebrow">FLIGHT OPTIONS</p>
   <h1>{{ search.origin_city }}, {{ search.origin_country }} <span class="route-arrow">&#8594;</span> {{ search.destination_city }}, {{ search.destination_country }}</h1>
   <p>{{ search.departure_date|date:"D, M j, Y" }}{% if search.return_date %} - {{ search.return_date|date:"D, M j, Y" }}{% endif %} <span class="muted-dot">/</span> {{ search.adults }} passenger{{ search.adults|pluralize }} <span class="muted-dot">/</span> {{ search.cabin|title }}</p>
+  {% if search.extra_segments %}
+  <div class="notice notice-warning"><strong>Multi-city itinerary:</strong>
+    {% for segment in search.extra_segments %}
+      {{ segment.origin }}{% if segment.origin_code %} ({{ segment.origin_code }}){% endif %} → {{ segment.destination }}{% if segment.destination_code %} ({{ segment.destination_code }}){% endif %}{% if segment.date %} on {{ segment.date }}{% endif %}{% if not forloop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
 </section>
 
 <section class="results-list" aria-label="Flight options">

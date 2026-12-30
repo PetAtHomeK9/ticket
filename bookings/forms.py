@@ -71,7 +71,11 @@ CABIN_CHOICES = [
 
 
 class FlightSearchForm(forms.Form):
-    TRIP_CHOICES = [("round", "Round trip"), ("oneway", "One way")]
+    TRIP_CHOICES = [
+        ("round", "Return"),
+        ("oneway", "One way"),
+        ("multicity", "Multi-city"),
+    ]
 
     trip_type = forms.ChoiceField(
         choices=TRIP_CHOICES,
@@ -80,8 +84,28 @@ class FlightSearchForm(forms.Form):
     )
     origin_city = forms.CharField(max_length=100, label="City or state")
     origin_country = forms.ChoiceField(choices=COUNTRIES, label="Country")
+    origin_airport_code = forms.CharField(
+        max_length=3,
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    origin_airport_name = forms.CharField(
+        max_length=160,
+        required=False,
+        widget=forms.HiddenInput(),
+    )
     destination_city = forms.CharField(max_length=100, label="City or state")
     destination_country = forms.ChoiceField(choices=COUNTRIES, label="Country")
+    destination_airport_code = forms.CharField(
+        max_length=3,
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    destination_airport_name = forms.CharField(
+        max_length=160,
+        required=False,
+        widget=forms.HiddenInput(),
+    )
     departure_date = forms.DateField(
         widget=forms.DateInput(attrs={"type": "date", "min": date.today().isoformat()}),
     )
@@ -118,7 +142,7 @@ class FlightSearchForm(forms.Form):
 
         if trip_type == "round" and not return_date:
             self.add_error("return_date", "Add a return date for a round trip.")
-        if trip_type == "oneway":
+        if trip_type in ("oneway", "multicity"):
             cleaned_data["return_date"] = None
         elif return_date and departure_date and return_date < departure_date:
             self.add_error("return_date", "The return date cannot be before departure.")

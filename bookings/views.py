@@ -1,3 +1,6 @@
+import airportsdata
+
+from django.http import JsonResponse
 from decimal import Decimal
 
 from django.http import Http404
@@ -40,6 +43,41 @@ FLIGHT_OFFERS = [
 COUNTRY_NAMES = dict(
     (code, name) for code, name in FlightSearchForm.base_fields["origin_country"].choices
 )
+AIRPORTS = airportsdata.load("IATA")
+
+
+def airport_search(request):
+    query = request.GET.get("q", "").strip().casefold()
+    try:
+        limit = max(1, min(int(request.GET.get("limit", "12")), 25))
+    except (TypeError, ValueError):
+        limit = 12
+    if len(query) < 2:
+        return JsonResponse([], safe=False)
+
+    matches = []
+    for airport in AIRPORTS.values():
+        searchable = " ".join(
+            (
+                airport.get("iata", ""),
+                airport.get("name", ""),
+                airport.get("city", ""),
+                airport.get("subd", ""),
+                airport.get("country", ""),
+            )
+        ).casefold()
+        if query in searchable:
+            matches.append(
+                {
+                    "code": airport.get("iata", ""),
+                    "name": airport.get("name", ""),
+                    "city": airport.get("city", ""),
+                    "country": airport.get("country", ""),
+                }
+            )
+            if len(matches) >= limit:
+                break
+    return JsonResponse(matches, safe=False)
 
 
 def home(request):
@@ -52,16 +90,41 @@ def search_flights(request):
         return render(request, "bookings/home.html", {"form": form}, status=400)
 
     search = form.cleaned_data
+    extra_segments = []
+    if search["trip_type"] == "multicity":
+        for index in range(2, 4):
+            origin = request.GET.get(f"segment_{index}_origin", "").strip()
+            destination = request.GET.get(f"segment_{index}_destination", "").strip()
+            date_value = request.GET.get(f"segment_{index}_date", "").strip()
+            if origin or destination or date_value:
+                extra_segments.append(
+                    {
+                        "origin": origin,
+                        "destination": destination,
+                        "date": date_value,
+                        "origin_code": request.GET.get(f"segment_{index}_origin_code", "").strip(),
+                        "destination_code": request.GET.get(
+                            f"segment_{index}_destination_code", ""
+                        ).strip(),
+                    }
+                )
+    search["extra_segments"] = extra_segments
+
     request.session["flight_search"] = {
         "trip_type": search["trip_type"],
         "origin_city": search["origin_city"],
         "origin_country": search["origin_country"],
         "destination_city": search["destination_city"],
         "destination_country": search["destination_country"],
+        "origin_airport_code": search["origin_airport_code"],
+        "origin_airport_name": search["origin_airport_name"],
+        "destination_airport_code": search["destination_airport_code"],
+        "destination_airport_name": search["destination_airport_name"],
         "departure_date": search["departure_date"].isoformat(),
         "return_date": search["return_date"].isoformat() if search["return_date"] else "",
         "adults": search["adults"],
         "cabin": search["cabin"],
+        "extra_segments": extra_segments,
     }
     offers = [
         {
@@ -101,8 +164,12 @@ def book_flight(request, flight_code):
             phone=form.cleaned_data["phone"],
             origin_city=search["origin_city"],
             origin_country=COUNTRY_NAMES[search["origin_country"]],
+            origin_airport_code=search["origin_airport_code"],
+            origin_airport_name=search["origin_airport_name"],
             destination_city=search["destination_city"],
             destination_country=COUNTRY_NAMES[search["destination_country"]],
+            destination_airport_code=search["destination_airport_code"],
+            destination_airport_name=search["destination_airport_name"],
             departure_date=search["departure_date"],
             return_date=search["return_date"] or None,
             adults=search["adults"],
@@ -112,6 +179,7 @@ def book_flight(request, flight_code):
             departure_time=offer["departure_time"],
             arrival_time=offer["arrival_time"],
             fare_usd=offer["fare"] * search["adults"],
+            extra_segments=search["extra_segments"],
         )
         return redirect(
             reverse("confirmation", kwargs={"reference": booking.public_reference})

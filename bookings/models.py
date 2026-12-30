@@ -19,8 +19,12 @@ class Booking(models.Model):
     phone = models.CharField(max_length=32, blank=True)
     origin_city = models.CharField(max_length=100)
     origin_country = models.CharField(max_length=80)
+    origin_airport_code = models.CharField(max_length=3, blank=True)
+    origin_airport_name = models.CharField(max_length=160, blank=True)
     destination_city = models.CharField(max_length=100)
     destination_country = models.CharField(max_length=80)
+    destination_airport_code = models.CharField(max_length=3, blank=True)
+    destination_airport_name = models.CharField(max_length=160, blank=True)
     departure_date = models.DateField()
     return_date = models.DateField(null=True, blank=True)
     adults = models.PositiveSmallIntegerField()
@@ -30,6 +34,7 @@ class Booking(models.Model):
     departure_time = models.CharField(max_length=10)
     arrival_time = models.CharField(max_length=10)
     fare_usd = models.DecimalField(max_digits=9, decimal_places=2)
+    extra_segments = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
